@@ -1,0 +1,22 @@
+package com.shopcore.exception;
+
+/** Machine-readable error codes returned in every ErrorResponse (API Design Brief §3.4). */
+public enum ErrorCode {
+    VALIDATION_FAILED,
+    MALFORMED_REQUEST,
+    UNAUTHORIZED,
+    INVALID_CREDENTIALS,
+    ACCOUNT_DISABLED,
+    FORBIDDEN,
+    RESOURCE_NOT_FOUND,
+    DUPLICATE_RESOURCE,
+    DATA_CONFLICT,
+    INSUFFICIENT_INVENTORY,
+    INVALID_CART,
+    CART_EMPTY,
+    PRODUCT_DISABLED,
+    PAYMENT_FAILED,
+    INVALID_OPERATION,
+    CONCURRENT_MODIFICATION,
+    INTERNAL_ERROR
+}
