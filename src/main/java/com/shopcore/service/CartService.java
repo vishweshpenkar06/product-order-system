@@ -82,6 +82,7 @@ public class CartService {
                     .priceAtAdd(product.getPrice())
                     .build());
         }
+        cartRepository.flush();
         return cartMapper.toResponse(cart);
     }
 

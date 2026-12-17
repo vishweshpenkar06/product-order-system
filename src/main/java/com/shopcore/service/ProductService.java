@@ -84,11 +84,12 @@ public class ProductService {
                 .enabled(request.enabled() == null || request.enabled())
                 .build();
         Product saved = productRepository.save(product);
-        inventoryRepository.save(Inventory.builder()
+        Inventory inventory = inventoryRepository.saveAndFlush(Inventory.builder()
                 .product(saved)
                 .quantity(request.initialStock())
                 .version(0L)
                 .build());
+        saved.setInventory(inventory);
         return productMapper.toAdminResponse(saved);
     }
 
