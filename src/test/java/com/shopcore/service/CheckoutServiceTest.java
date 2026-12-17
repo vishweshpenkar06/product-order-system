@@ -13,6 +13,8 @@ import com.shopcore.repository.AddressRepository;
 import com.shopcore.repository.CartRepository;
 import com.shopcore.repository.InventoryRepository;
 import com.shopcore.repository.OrderRepository;
+import com.shopcore.repository.ProductRepository;
+import com.shopcore.repository.UserRepository;
 import com.shopcore.util.OrderNumberGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,8 @@ class CheckoutServiceTest {
     @Mock OrderRepository orderRepository;
     @Mock CartValidationService cartValidationService;
     @Mock PaymentService paymentService;
+    @Mock ProductRepository productRepository;
+    @Mock UserRepository userRepository;
 
     CheckoutService service;
     User user;
@@ -53,8 +57,10 @@ class CheckoutServiceTest {
     @BeforeEach
     void setUp() {
         service = new CheckoutService(addressRepository, cartRepository, inventoryRepository, orderRepository,
+                productRepository, userRepository,
                 cartValidationService, paymentService, new OrderNumberGenerator(),
                 new AddressMapper(), new OrderMapper());
+        when(productRepository.findAllById(any())).thenAnswer(inv -> List.of(product));
         user = User.builder().id(1L).name("Asha").email("asha@example.com").build();
         product = Product.builder().id(10L).name("Mouse").sku("MOU-1")
                 .price(new BigDecimal("100.00")).enabled(true).build();
