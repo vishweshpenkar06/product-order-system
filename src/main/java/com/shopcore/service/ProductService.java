@@ -185,6 +185,8 @@ public class ProductService {
     }
 
     private String emptyToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
+        // Empty string (not null): JPQL concat('%', :q, '%') with a null param
+        // gets bytea-typed by PostgreSQL and lower(bytea) does not exist.
+        return value == null || value.isBlank() ? "" : value;
     }
 }

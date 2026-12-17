@@ -104,6 +104,11 @@ class FullFlowIntegrationTest {
         String userToken = registerAndLogin("happy-" + suffix() + "@example.com");
         long addressId = addAddress(userToken);
 
+        var listed = call(HttpMethod.GET, "/api/v1/products?categoryId=" + product.get("categoryId").asLong()
+                + "&page=0&size=10&sort=price,asc", null, null);
+        assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(listed.getBody().get("content").size()).isGreaterThan(0);
+
         var cart = call(HttpMethod.POST, "/api/v1/cart/items",
                 Map.of("productId", productId, "quantity", 2), userToken);
         assertThat(cart.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -121,6 +126,10 @@ class FullFlowIntegrationTest {
 
         var orders = call(HttpMethod.GET, "/api/v1/orders", null, userToken);
         assertThat(orders.getBody().get("totalElements").asLong()).isEqualTo(1);
+
+        var allOrders = call(HttpMethod.GET, "/api/v1/super-admin/orders?page=0&size=10", null, sa);
+        assertThat(allOrders.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(allOrders.getBody().get("totalElements").asLong()).isGreaterThan(0);
 
         var cartAfter = call(HttpMethod.GET, "/api/v1/cart", null, userToken);
         assertThat(cartAfter.getBody().get("totalItems").asInt()).isEqualTo(0);

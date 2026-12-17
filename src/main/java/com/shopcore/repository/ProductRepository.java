@@ -17,7 +17,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = {"category", "inventory"})
     @Query("select p from Product p where (:enabled is null or p.enabled = :enabled)"
             + " and (:categoryId is null or p.category.id = :categoryId)"
-            + " and (:q is null or lower(p.name) like lower(concat('%', :q, '%')))")
+            + " and (:q = '' or lower(p.name) like lower(concat('%', :q, '%')))")
     Page<Product> search(@Param("enabled") Boolean enabled,
                          @Param("categoryId") Long categoryId,
                          @Param("q") String q,

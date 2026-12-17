@@ -29,7 +29,7 @@ public class UserService {
     private final UserMapper userMapper;
 
     public PageResponse<UserResponse> search(RoleName role, Boolean enabled, String q, Pageable pageable) {
-        String query = q == null || q.isBlank() ? null : q;
+        String query = q == null || q.isBlank() ? "" : q;
         Page<User> page = userRepository.search(role, enabled, query, pageable);
         return PageResponse.from(page, page.getContent().stream().map(userMapper::toResponse).toList());
     }

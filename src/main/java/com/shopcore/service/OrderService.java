@@ -44,7 +44,11 @@ public class OrderService {
 
     public PageResponse<OrderResponse> allOrders(Long userId, OrderStatus status,
                                                  Instant from, Instant to, Pageable pageable) {
-        Page<Order> page = orderRepository.searchAll(userId, status, from, to, pageable);
+        // Sentinels instead of null Instants: a null JDBC parameter here has no
+        // type PostgreSQL can infer ("could not determine data type of parameter").
+        Instant effectiveFrom = from == null ? Instant.parse("1970-01-01T00:00:00Z") : from;
+        Instant effectiveTo = to == null ? Instant.parse("9999-12-31T00:00:00Z") : to;
+        Page<Order> page = orderRepository.searchAll(userId, status, effectiveFrom, effectiveTo, pageable);
         return PageResponse.from(page, page.getContent().stream().map(orderMapper::toResponse).toList());
     }
 

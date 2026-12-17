@@ -27,8 +27,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Query("select o from Order o where (:userId is null or o.user.id = :userId)"
             + " and (:status is null or o.status = :status)"
-            + " and (:from is null or o.placedAt >= :from)"
-            + " and (:to is null or o.placedAt <= :to)"
+            + " and (o.placedAt >= :from)"
+            + " and (o.placedAt <= :to)"
             + " order by o.placedAt desc")
     Page<Order> searchAll(@Param("userId") Long userId,
                           @Param("status") OrderStatus status,

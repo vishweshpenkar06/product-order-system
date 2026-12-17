@@ -20,7 +20,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("select u from User u where (:role is null or u.role.name = :role)"
             + " and (:enabled is null or u.enabled = :enabled)"
-            + " and (:q is null or lower(u.name) like lower(concat('%', :q, '%'))"
+            + " and (:q = '' or lower(u.name) like lower(concat('%', :q, '%'))"
             + " or lower(u.email) like lower(concat('%', :q, '%')))")
     Page<User> search(@Param("role") RoleName role,
                       @Param("enabled") Boolean enabled,
