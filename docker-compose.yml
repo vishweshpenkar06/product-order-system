@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shopcore-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-shopcore}
+      POSTGRES_USER: ${DB_USERNAME:-shopcore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shopcore}
+    ports:
+      - "${DB_PORT:-5442}:5432"
+    volumes:
+      - shopcore-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  # Optional full stack (N-6): docker compose --profile full up --build
+  app:
+    profiles: ["full"]
+    build: .
+    container_name: shopcore-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-shopcore}
+      DB_USERNAME: ${DB_USERNAME:-shopcore}
+      DB_PASSWORD: ${DB_PASSWORD:-shopcore}
+      JWT_SECRET: ${JWT_SECRET:-change-me-change-me-change-me-change-me-32bytes+}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@shopcore.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-SuperAdmin@123}
+    ports:
+      - "8080:8080"
+
+volumes:
+  shopcore-pgdata:

@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: product-order-system
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5442/shopcore}
+    username: ${DB_USERNAME:shopcore}
+    password: ${DB_PASSWORD:shopcore}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-32bytes+}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  seed:
+    super-admin-email: ${SUPER_ADMIN_EMAIL:superadmin@shopcore.com}
+    super-admin-password: ${SUPER_ADMIN_PASSWORD:SuperAdmin@123}
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: WARN

@@ -1,0 +1,17 @@
+# Test profile: datasource is supplied by Testcontainers @ServiceConnection.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: test-secret-test-secret-test-secret-32bytes+
+    expiration-minutes: 120
+  seed:
+    super-admin-email: superadmin@shopcore.com
+    super-admin-password: SuperAdmin@123
