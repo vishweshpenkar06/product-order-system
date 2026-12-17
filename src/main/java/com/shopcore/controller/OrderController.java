@@ -7,6 +7,8 @@ import com.shopcore.service.CheckoutService;
 import com.shopcore.service.OrderService;
 import com.shopcore.util.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -32,6 +34,10 @@ public class OrderController {
     private final OrderService orderService;
 
     @Operation(summary = "Checkout: validate cart, check inventory under lock, place order")
+    @ApiResponses({@ApiResponse(responseCode = "201", description = "Order placed"),
+            @ApiResponse(responseCode = "402", description = "PAYMENT_FAILED (rolled back)"),
+            @ApiResponse(responseCode = "409", description = "INSUFFICIENT_INVENTORY"),
+            @ApiResponse(responseCode = "422", description = "CART_EMPTY / INVALID_CART")})
     @PostMapping("/checkout")
     public ResponseEntity<OrderResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
         OrderResponse created = checkoutService.checkout(SecurityUtils.currentUserId(), request);
