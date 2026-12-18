@@ -3,7 +3,7 @@
 [![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
 [![Spring Boot 3.3](https://img.shields.io/badge/Spring%20Boot-3.3.x-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Frontend](https://img.shields.io/badge/Next.js%20Frontend-0A0A0A?logo=nextdotjs&logoColor=white)](https://github.com/vishweshpenkar06/product-order-system-frontend)
+[![Frontend](https://img.shields.io/badge/Next.js%20Portals%20in-repo-0A0A0A?logo=nextdotjs&logoColor=white)](#frontend-portals-in-this-repo)
 [![Tests](https://img.shields.io/badge/Tests-40%20passing-brightgreen)](#testing)
 
 > **Role-based product catalog and inventory-safe order processing backend.**
@@ -12,7 +12,7 @@
 | | |
 |---|---|
 | **Backend (this repo)** | Spring Boot 3.3 · Spring Data JPA / Hibernate 6 · PostgreSQL 16 · Flyway · Spring Security + JWT |
-| **Frontend** | [product-order-system-frontend](https://github.com/vishweshpenkar06/product-order-system-frontend) — Next.js 15 + TypeScript + Tailwind UI (landing, cart, checkout, admin & super-admin dashboards) |
+| **Frontend** | Three role portals **in this repo**: `frontend-user/` (store), `frontend-admin/`, `frontend-superadmin/` — Next.js + TypeScript + Tailwind (see [Frontend portals](#frontend-portals-in-this-repo)) |
 | **Verify in 60 s** | `./mvnw clean verify` → **40 tests pass** (34 unit + 6 integration incl. a 5-thread no-oversell race) |
 
 ## Table of contents
@@ -31,6 +31,8 @@
 - [Project structure](#project-structure)
 - [Design decisions & assumptions](#design-decisions--assumptions)
 - [MySQL instead of PostgreSQL?](#mysql-instead-of-postgresql)
+- [Troubleshooting](#troubleshooting)
+- [Frontend portals](#frontend-portals-in-this-repo)
 - [Troubleshooting](#troubleshooting)
 - [Possible improvements](#possible-improvements)
 
@@ -114,7 +116,7 @@ open http://localhost:8080/swagger-ui.html        # Authorize → paste a JWT fr
 
 No local JDK/Maven? `./docker-mvn.sh clean verify` runs Maven inside a JDK container (helper script in the repo root).
 
-**Full stack with the frontend:** run this backend, then in the [frontend repo](https://github.com/vishweshpenkar06/product-order-system-frontend) run `npm install && npm run dev` → http://localhost:3000.
+**Full stack with the frontends:** run this backend, then start whichever portal you need from `frontend-user/` (port 3101), `frontend-admin/` (3102) or `frontend-superadmin/` (3103) — each is `npm install && npm run dev`. See [Frontend portals](#frontend-portals-in-this-repo).
 
 ## Default credentials
 
@@ -333,6 +335,9 @@ src/main/resources/db/migration/V1__init_schema.sql   ← the only schema source
 docs/            01_PRD · 02_TRD · 03_APP_FLOW · 04_API_DESIGN_BRIEF · 05_BACKEND_SCHEMA
                  06_IMPLEMENTATION_PLAN · 07_API_REFERENCE_AND_SAMPLES · ASSUMPTIONS · PROGRESS · DEMO_OUTPUT
 docker-compose.yml   Dockerfile   .env.example
+frontend-user/       Next.js store portal (USER)        → :3101
+frontend-admin/      Next.js admin portal (ADMIN)       → :3102
+frontend-superadmin/ Next.js control portal (SUPER_ADMIN) → :3103
 ```
 
 ## Design decisions & assumptions
@@ -346,6 +351,25 @@ Full list in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md). Highlights:
 - **`PRICE_CHANGED` is a warning, not a block** (detected via `cart_items.price_at_add`); checkout charges the current price.
 - **Ownership failures return 404**, not 403, to avoid leaking other users' resource existence.
 - **MySQL or PostgreSQL?** PostgreSQL is the implemented target. For MySQL 8: swap driver/URL, use `flyway-mysql`, replace `BIGSERIAL`/`TIMESTAMPTZ` with `BIGINT AUTO_INCREMENT`/`DATETIME(6)`, keep the `CHECK` constraints (MySQL 8.0.16+) — the pessimistic-lock checkout works unchanged via `SELECT … FOR UPDATE`. (Detail in `docs/02_TRD.md` §14.)
+
+
+## Frontend portals (in this repo)
+
+Three separate Next.js apps, one per role — each with its own gated login (wrong role is signed straight back out), theme accent, and only that role's screens:
+
+| Folder | Portal | Port | Screens |
+|---|---|---|---|
+| `frontend-user/` | 🟠 Store (USER) | 3101 | Landing, categories, product pages, cart, checkout, addresses, my orders |
+| `frontend-admin/` | 🟢 Admin (ADMIN+) | 3102 | Dashboard → products list/filter, create, edit (price/inventory/status/category), low-stock |
+| `frontend-superadmin/` | 🟤 Control (SUPER_ADMIN) | 3103 | Users & roles, categories CRUD, all orders |
+
+```bash
+cd frontend-user        # or frontend-admin / frontend-superadmin
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:18080/api/v1 (match your backend port)
+npm install && npm run dev   # 3101 / 3102 / 3103 respectively
+```
+
+Demo logins are one-tap buttons on each portal's sign-in page (shopper / admin / super admin seeded accounts above).
 
 ## Troubleshooting
 
